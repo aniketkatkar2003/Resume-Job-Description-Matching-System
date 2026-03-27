@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Precision Curator — Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="nav">
+      <div class="nav-inner">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>Precision Curator</div>
+        </div>
+
+        <div class="nav-links" aria-label="Primary">
+          <a class="active" href="/">Dashboard</a>
+          <a href="#upload">Upload</a>
+          <a href="#history">History</a>
+        </div>
+
+        <div class="avatar" title="Profile" aria-label="Profile"></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="hero">
+        <div>
+          <h1>Welcome back, Curator.</h1>
+          <p>
+            Upload a resume and a job description to generate a match score, then review missing and weak skills.
+          </p>
+        </div>
+
+        <div>
+          <a class="btn" href="#upload" aria-label="New analysis">
+            New Analysis
+          </a>
+        </div>
+      </div>
+
+      {% if error %}
+        <div class="alert">{{ error }}</div>
+      {% endif %}
+
+      <div class="cards" id="upload">
+        <div class="card">
+          <h3>New analysis</h3>
+          <div class="big">Upload files</div>
+          <div class="hint">
+            PDF text extraction works best for non-scanned PDFs. If your PDF is scanned, try exporting it to text first.
+          </div>
+
+          <form action="/match" method="post" enctype="multipart/form-data" style="margin-top: 14px;">
+            <div class="form-grid">
+              <div class="field">
+                <label for="resume">Resume (PDF/TXT)</label>
+                <input id="resume" name="resume" type="file" accept=".pdf,.txt" required />
+                <div class="hint">Upload a single resume file.</div>
+              </div>
+
+              <div class="field">
+                <label for="job_description">Job description (PDF/TXT)</label>
+                <input id="job_description" name="job_description" type="file" accept=".pdf,.txt" required />
+                <div class="hint">Paste-ready PDFs work best.</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px;" class="field">
+              <label for="mode">Embedding mode</label>
+              <select id="mode" name="mode">
+                <option value="tfidf" selected>TF‑IDF (fast)</option>
+                <option value="sentence">Sentence embeddings (semantic)</option>
+              </select>
+              <div class="hint">Sentence embeddings may download a model the first time.</div>
+            </div>
+
+            <div style="margin-top: 14px; display:flex; gap: 12px; flex-wrap: wrap;">
+              <button class="btn" type="submit">Analyze Match</button>
+              <a class="btn secondary" href="/">Reset</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Match accuracy</h3>
+          <div class="metric">
+            <div>
+              <div class="value">NLP</div>
+              <div class="sub">TF‑IDF or sentence embeddings</div>
+            </div>
+            <span class="pill good">Optimized for clarity</span>
+          </div>
+          <div class="hint" style="margin-top: 10px;">
+            Use TF‑IDF for quick checks. Use Sentence mode for semantic similarity.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Time saved</h3>
+          <div class="metric">
+            <div>
+              <div class="value">Fast</div>
+              <div class="sub">Instant scoring + gap analysis</div>
+            </div>
+            <span class="pill">Cosine similarity</span>
+          </div>
+          <div class="hint" style="margin-top: 10px;">
+            Great for first-pass screening and skill gap discovery.
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" id="history">
+        <h2>Recent analyzed resumes</h2>
+        <span class="small">Upload files above to generate your first result.</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Example result</h3>
+          <div class="metric">
+            <div>
+              <div class="value">92</div>
+              <div class="sub">High match</div>
+            </div>
+            <span class="pill good">Recommended</span>
+          </div>
+          <div class="hint">This is a visual placeholder to match the provided design.</div>
+        </div>
+
+        <div class="card">
+          <h3>Example result</h3>
+          <div class="metric">
+            <div>
+              <div class="value">75</div>
+              <div class="sub">Balanced</div>
+            </div>
+            <span class="pill">In review</span>
+          </div>
+          <div class="hint">Your real results appear on the next page after analysis.</div>
+        </div>
+
+        <div class="card" style="border-style: dashed; background: rgba(255,255,255,0.7);">
+          <h3>Analyze next resume</h3>
+          <div class="big">Upload a PDF or TXT</div>
+          <div class="hint">Use the upload panel to start a new analysis.</div>
+          <div style="margin-top: 14px;">
+            <a class="btn secondary" href="#upload">Upload File</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

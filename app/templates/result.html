@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Precision Curator — Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="nav">
+      <div class="nav-inner">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>Precision Curator</div>
+        </div>
+
+        <div class="nav-links" aria-label="Primary">
+          <a class="active" href="/">Dashboard</a>
+          <a href="/">Upload</a>
+          <a href="#insights">History</a>
+        </div>
+
+        <div class="avatar" title="Profile" aria-label="Profile"></div>
+      </div>
+    </div>
+
+    {% set score = (result.similarity * 100) | round(1) %}
+    {% set missing_count = (result.missing_skills | length) if result.missing_skills else 0 %}
+    {% set weak_count = (result.weak_skills | length) if result.weak_skills else 0 %}
+    {% set quality = 'good' if score >= 80 else ('warn' if score >= 55 else '') %}
+
+    <div class="container">
+      <div class="hero">
+        <div>
+          <h1>Executive Intelligence Summary</h1>
+          <p>
+            This score reflects how closely the resume aligns to the job description using
+            <strong>{{ result.mode }}</strong> embeddings and cosine similarity.
+          </p>
+        </div>
+
+        <div style="display:flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+          <a class="btn secondary" href="/">New Analysis</a>
+          <span class="pill">Mode: {{ result.mode }}</span>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Curator confidence score</h3>
+          <div class="kpi" style="margin-top: 10px;">
+            <div>
+              <div class="metric">
+                <div>
+                  <div class="value">{{ score }}%</div>
+                  <div class="sub">Cosine similarity</div>
+                </div>
+                <span class="pill {{ quality }}">{{ 'Strong editorial match' if score >= 80 else ('Balanced match' if score >= 55 else 'Needs improvement') }}</span>
+              </div>
+              <div style="margin-top: 12px;" class="progress" aria-label="Match score">
+                <div style="width: {{ 100 if score > 100 else score }}%;"></div>
+              </div>
+              <div class="small" style="margin-top: 10px;">
+                Skills gaps found: <strong>{{ missing_count + weak_count }}</strong> ({{ missing_count }} missing, {{ weak_count }} weak)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cognitive bias risk</h3>
+          <div class="big">Low (Data-driven path)</div>
+          <div class="hint">This tool uses text similarity, not demographic attributes.</div>
+        </div>
+
+        <div class="card">
+          <h3>Primary strength</h3>
+          <div class="big">Skill alignment</div>
+          <div class="hint">Driven by overlap of JD skills and resume evidence.</div>
+        </div>
+      </div>
+
+      <div class="section-title" id="insights">
+        <h2>Skill correlation analysis</h2>
+        <span class="small">Actionable gaps + evidence previews</span>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <h3>Verified proficiencies</h3>
+          <div class="hint">Skills detected in both resume and job description (heuristic).</div>
+          <div style="margin-top: 10px;">
+            {% if result.weak_skills and result.weak_skills|length > 0 %}
+              {# Treat weak skills as "found" but needing stronger evidence #}
+              {% for s in result.weak_skills %}
+                <span class="tag found">{{ s }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="small">No explicit repeated skills detected.</span>
+            {% endif %}
+          </div>
+          <div style="margin-top: 12px;">
+            <span class="pill">Tip</span>
+            <span class="small">Strengthen weak skills by adding projects, impact, and tooling keywords.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Competency gaps</h3>
+          <div class="hint">Skills requested by the JD but not found in the resume.</div>
+          <div style="margin-top: 10px;">
+            {% if result.missing_skills and result.missing_skills|length > 0 %}
+              {% for s in result.missing_skills %}
+                <span class="tag missing">{{ s }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="small">No obvious missing skills found.</span>
+            {% endif %}
+          </div>
+          <div style="margin-top: 12px;">
+            <span class="pill warn">Recruiter insight</span>
+            <span class="small">Mention missing skills only if you genuinely have experience—add evidence, not buzzwords.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>Text evidence</h2>
+        <a class="btn secondary" href="/">← Match another</a>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <h3>Resume preview</h3>
+          <pre>{{ result.resume_preview }}</pre>
+        </div>
+        <div class="card">
+          <h3>Job description preview</h3>
+          <pre>{{ result.jd_preview }}</pre>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;" class="small">
+        Score is heuristic. Use it for ranking and guided review, not as a single decision point.
+      </div>
+    </div>
+  </body>
+</html>
